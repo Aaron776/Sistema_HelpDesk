@@ -22,6 +22,8 @@ session_start();
   <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css">
 
   <link rel="stylesheet" href="../public/fontawesome/css/all.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.bootstrap5.min.css">
+
 
 </head>
 
@@ -62,7 +64,7 @@ session_start();
               Usuario: <?php echo $_SESSION['usuario']['nombre']; ?>
             </a>
             <ul class="dropdown-menu">
-              <li><a class="dropdown-item" href="#">Editar Datos</a></li>
+              <li><a type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#modalActualizarDatosPersonales" onclick="return obtenerDatosPersonalesInicio('<?php echo $_SESSION['usuario']['id']?>')">Editar Datos</a></li>
               <li><hr class="dropdown-divider"></li>
               <li><a class="dropdown-item" href="../procesos/usuarios/login/salir.php">Salir</a></li>
             </ul>
@@ -71,5 +73,9 @@ session_start();
       </div>
     </div>
   </nav>
+
+  <?php include_once 'inicio/modalActualizarDatosPersonales.php'; ?>
+
+
 
   

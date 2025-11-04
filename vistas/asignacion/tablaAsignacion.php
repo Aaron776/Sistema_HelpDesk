@@ -11,7 +11,7 @@ $respuesta = mysqli_query($conexion, $sql);
 
 <!-- Contenedor responsive para la tabla -->
 <div class="table-responsive">
-    <table class="table table-striped table-bordered" style="width:100%" id="tablaAsignacionDataTable">
+    <table class=" table table-striped nowrap" style="width:100%" id="tablaAsignacionDataTable">
         <thead>
             <tr>
                 <th>Persona</th>
@@ -64,7 +64,32 @@ $respuesta = mysqli_query($conexion, $sql);
                 }
             },
             language: {
-                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                "decimal": "",
+                "emptyTable": "No hay datos disponibles",
+                "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+                "infoFiltered": "(filtrado de _MAX_ registros totales)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "No se encontraron registros coincidentes",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "Último",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                },
+                "aria": {
+                    "sortAscending": ": activar para ordenar columna ascendente",
+                    "sortDescending": ": activar para ordenar columna descendente"
+                },
+                "buttons": {
+                    "copy": "Copiar",
+                    "colvis": "Visibilidad"
+                }
             },
             columnDefs: [{
                     responsivePriority: 1,

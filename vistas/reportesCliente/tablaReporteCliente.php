@@ -10,10 +10,13 @@ $sql = "SELECT reporte.id_reporte as idReporte,reporte.id_usuario as idUsuario,c
 $respuesta = mysqli_query($conexion, $sql);
 
 ?>
-
+<div class="d-flex justify-content-start mb-2">
+    <button id="btnExportExcel" class="btn btn-success btn-sm me-2">Exportar Excel</button>
+    <button id="btnExportPDF" class="btn btn-danger btn-sm">Exportar PDF</button>
+</div>
 <!-- Contenedor responsive para la tabla -->
 <div class="table-responsive">
-    <table class="table table-striped table-bordered" style="width:100%" id="tablaReporteDataTable">
+    <table class="table table-striped nowrap" style="width:100%" id="tablaReporteDataTable">
         <thead>
             <tr>
                 <th>#</th>
@@ -60,45 +63,94 @@ $respuesta = mysqli_query($conexion, $sql);
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 <script>
     $(document).ready(function() {
-        $('#tablaReporteDataTable').DataTable({
-            responsive: {
-                details: {
-                    display: $.fn.dataTable.Responsive.display.modal({
-                        header: function(row) {
-                            var data = row.data();
-                            return 'Detalles: ' + data[2] + ' ' + data[0] + ' ' + data[1];
-                        }
-                    }),
-                    renderer: $.fn.dataTable.Responsive.renderer.tableAll({
-                        tableClass: 'table'
-                    })
-                }
+    $('#tablaReporteDataTable').DataTable({
+        responsive: {
+            details: {
+                display: $.fn.dataTable.Responsive.display.modal({
+                    header: function(row) {
+                        var data = row.data();
+                        return 'Detalles: ' + data[2] + ' ' + data[0] + ' ' + data[1];
+                    }
+                }),
+                renderer: $.fn.dataTable.Responsive.renderer.tableAll({
+                    tableClass: 'table'
+                })
+            }
+        },
+        language: {
+            "decimal": "",
+            "emptyTable": "No hay datos disponibles",
+            "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+            "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+            "infoFiltered": "(filtrado de _MAX_ registros totales)",
+            "infoPostFix": "",
+            "thousands": ",",
+            "lengthMenu": "Mostrar _MENU_ registros",
+            "loadingRecords": "Cargando...",
+            "processing": "Procesando...",
+            "search": "Buscar:",
+            "zeroRecords": "No se encontraron registros coincidentes",
+            "paginate": {
+                "first": "Primero",
+                "last": "Último",
+                "next": "Siguiente",
+                "previous": "Anterior"
             },
-            language: {
-                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+            "aria": {
+                "sortAscending": ": activar para ordenar columna ascendente",
+                "sortDescending": ": activar para ordenar columna descendente"
+            }
+        },
+        columnDefs: [{
+                responsivePriority: 1,
+                targets: [0, 1, 2]
             },
-            columnDefs: [{
-                    responsivePriority: 1,
-                    targets: [0, 1, 2]
-                },
-                {
-                    responsivePriority: 2,
-                    targets: [6, 7]
-                },
-                {
-                    responsivePriority: 3,
-                    targets: [3, 4, 5]
-                }
-            ],
+            {
+                responsivePriority: 2,
+                targets: [6, 7]
+            },
+            {
+                responsivePriority: 3,
+                targets: [3, 4, 5]
+            }
+        ],
+        autoWidth: false,
+        paging: true,
+        pageLength: 10,
+        lengthMenu: [
+            [10, 25, 50, -1],
+            [10, 25, 50, "Todos"]
+        ],
+        dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rt<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>'
+    });
+});
+</script>
 
-            autoWidth: false,
-            paging: true,
-            pageLength: 10,
-            lengthMenu: [
-                [10, 25, 50, -1],
-                [10, 25, 50, "Todos"]
-            ],
-            dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rt<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>'
+<!-- Script para los botones tradicionales de export -->
+<script>
+    // Exportar tabla a Excel usando SheetJS
+    document.getElementById('btnExportExcel').addEventListener('click', function() {
+        var tabla = document.getElementById('tablaReporteDataTable');
+        var workbook = XLSX.utils.table_to_book(tabla, { sheet: "Reportes" });
+        XLSX.writeFile(workbook, "reportes_cliente.xlsx");
+    });
+
+    // Exportar tabla a PDF usando jsPDF + autoTable
+    document.getElementById('btnExportPDF').addEventListener('click', function() {
+        var { jsPDF } = window.jspdf;
+        var doc = new jsPDF('landscape', 'pt', 'a4');
+        doc.setFontSize(10);
+        doc.autoTable({
+            html: '#tablaReporteDataTable',
+            startY: 40,
+            styles: { fontSize: 8 },
+            headStyles: { fillColor: [41, 128, 185] },
+            theme: 'striped',
+            didDrawPage: function (data) {
+                doc.setFontSize(12);
+                doc.text("Reporte de mis reportes", data.settings.margin.left, 20);
+            }
         });
+        doc.save('reportes_cliente.pdf');
     });
 </script>

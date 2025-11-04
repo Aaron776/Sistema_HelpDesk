@@ -21,6 +21,7 @@ if(isset($_SESSION['usuario']) &&  $_SESSION['usuario']['rol'] == 2){
   <?php 
 include_once 'usuarios/modalAgregar.php';
 include_once 'usuarios/modalActualizar.php';
+include_once 'usuarios/modalResetPassword.php';
 include_once 'footer.php'; 
 ?>
 <script src="../public/js/usuarios/usuarios.js"></script>

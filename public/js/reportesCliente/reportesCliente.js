@@ -74,3 +74,7 @@ function eliminarReporteCliente(idReporte) {
     })
     return false;
 }
+
+
+
+

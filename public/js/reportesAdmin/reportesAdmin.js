@@ -46,7 +46,48 @@ function eliminarReporteAdmin(idReporte) {
     return false;
 }
 
-function agregarSolucionReporte($idReporte){
-    
-    return false;
+function obtenerDatosSolucion(idReporte) {
+    $.ajax({
+                url: "../procesos/reportesAdmin/obtenerSolucion.php",
+                method: "POST",
+                data: 'idReporte=' + idReporte,
+                success: function (respuesta) {
+                    console.log("Respuesta del servidor:", respuesta); // 👀 debug
+                    respuesta=jQuery.parseJSON(respuesta);
+                     $("#idReporte").val(respuesta["idReporte"]);
+                     $("#solucion").val(respuesta["solucion"]);
+                     $("#estatus").val(respuesta["estatus"]);
+                     
+                }
+            });
+        return false
+}
+
+function agregarSolucionReporte() {
+    $.ajax({
+                url: "../procesos/reportesAdmin/actualizarSolucion.php",
+                method: "POST",
+                data: $('#frmAgregarSolucionReporte').serialize(),
+                success: function (respuesta) {
+                    console.log("Respuesta del servidor:", respuesta); // 👀 debug
+                    respuesta=respuesta.trim();
+                    if(respuesta==1){
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Solucion agregada correctamente',
+                            showConfirmButton: false,
+                            timer: 1500
+                        })
+                        $("#tablaReporteAdminLoad").load("reportesAdmin/reporteAdmin.php", function (response, status, xhr) { });
+                        $('#frmAgregarSolucionReporte')[0].reset();
+                    }else{
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Oops...',
+                            text: 'Error al agregar solucion ' + respuesta,
+                        })
+                    }
+                }
+            });
+        return false
 }

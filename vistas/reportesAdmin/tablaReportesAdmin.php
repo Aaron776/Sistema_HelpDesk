@@ -5,14 +5,17 @@ include_once '../../clases/Conexion.php';
 $con = new Conexion();
 $conexion = $con->conectar();
 
-$sql = "SELECT reporte.id_reporte as idReporte,reporte.id_usuario as idUsuario,concat(persona.materno,' ',persona.nombre,' ',persona.paterno) as nombrePersona, equipo.id_equipo as idEquipo,equipo.nombre as nombreEquipo,reporte.fecha as fecha,reporte.descripcion_problema as problema,reporte.estatus as estatus,reporte.solucion_problema as solucion FROM t_reportes as reporte INNER JOIN t_usuarios as usuario on reporte.id_usuario=usuario.id_usuario INNER JOIN t_persona as persona on usuario.id_persona=persona.id_persona INNER JOIN t_cat_equipo as equipo on reporte.id_equipo=equipo.id_equipo";
+$sql = "SELECT reporte.id_reporte as idReporte,reporte.id_usuario as idUsuario,concat(persona.materno,' ',persona.nombre,' ',persona.paterno) as nombrePersona, equipo.id_equipo as idEquipo,equipo.nombre as nombreEquipo,reporte.fecha as fecha,reporte.descripcion_problema as problema,reporte.estatus as estatus,reporte.solucion_problema as solucion FROM t_reportes as reporte INNER JOIN t_usuarios as usuario on reporte.id_usuario=usuario.id_usuario INNER JOIN t_persona as persona on usuario.id_persona=persona.id_persona INNER JOIN t_cat_equipo as equipo on reporte.id_equipo=equipo.id_equipo ORDER BY reporte.fecha DESC";
 $respuesta = mysqli_query($conexion, $sql);
 
 ?>
-
+<div class="d-flex justify-content-start mb-2">
+    <button id="btnExportExcel" class="btn btn-success btn-sm me-2">Exportar Excel</button>
+    <button id="btnExportPDF" class="btn btn-danger btn-sm">Exportar PDF</button>
+</div>
 <!-- Contenedor responsive para la tabla -->
 <div class="table-responsive">
-    <table class="table table-striped table-bordered" style="width:100%" id="tablaReporteAdminDataTable">
+    <table class="table table-striped nowrap" style="width:100%" id="tablaReporteAdminDataTable">
         <thead>
             <tr>
                 <th>#</th>
@@ -46,7 +49,7 @@ $respuesta = mysqli_query($conexion, $sql);
                     </td>
                     <td><?php echo $mostrar['fecha'] ?></td>
                     <td>
-                        <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#modalAgregarSolucionReporte" onclick="agregarSolucionReporte('<?php echo $mostrar['idReporte'] ?>')">
+                        <button class="btn btn-info btn-sm" data-bs-toggle="modal" data-bs-target="#modalAgregarSolucionReporte" onclick="obtenerDatosSolucion('<?php echo $mostrar['idReporte'] ?>')">
                             Solucion
                         </button>
                     </td>
@@ -78,7 +81,32 @@ $respuesta = mysqli_query($conexion, $sql);
                 }
             },
             language: {
-                url: '//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json'
+                "decimal": "",
+                "emptyTable": "No hay datos disponibles",
+                "info": "Mostrando _START_ a _END_ de _TOTAL_ registros",
+                "infoEmpty": "Mostrando 0 a 0 de 0 registros",
+                "infoFiltered": "(filtrado de _MAX_ registros totales)",
+                "infoPostFix": "",
+                "thousands": ",",
+                "lengthMenu": "Mostrar _MENU_ registros",
+                "loadingRecords": "Cargando...",
+                "processing": "Procesando...",
+                "search": "Buscar:",
+                "zeroRecords": "No se encontraron registros coincidentes",
+                "paginate": {
+                    "first": "Primero",
+                    "last": "Último",
+                    "next": "Siguiente",
+                    "previous": "Anterior"
+                },
+                "aria": {
+                    "sortAscending": ": activar para ordenar columna ascendente",
+                    "sortDescending": ": activar para ordenar columna descendente"
+                },
+                "buttons": {
+                    "copy": "Copiar",
+                    "colvis": "Visibilidad"
+                }
             },
             columnDefs: [{
                     responsivePriority: 1,
@@ -103,5 +131,32 @@ $respuesta = mysqli_query($conexion, $sql);
             ],
             dom: '<"row"<"col-sm-12 col-md-6"l><"col-sm-12 col-md-6"f>>rt<"row"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6"p>>'
         });
+    });
+</script>
+<script>
+    // Exportar tabla a Excel usando SheetJS
+    document.getElementById('btnExportExcel').addEventListener('click', function() {
+        var tabla = document.getElementById('tablaReporteAdminDataTable');
+        var workbook = XLSX.utils.table_to_book(tabla, { sheet: "Reportes" });
+        XLSX.writeFile(workbook, "reportes.xlsx");
+    });
+
+    // Exportar tabla a PDF usando jsPDF + autoTable
+    document.getElementById('btnExportPDF').addEventListener('click', function() {
+        // jsPDF UMD expone window.jspdf
+        var { jsPDF } = window.jspdf;
+        var doc = new jsPDF('landscape', 'pt', 'a4');
+        doc.setFontSize(10);
+        doc.autoTable({
+            html: '#tablaReporteAdminDataTable',
+            startY: 20,
+            styles: { fontSize: 8 },
+            headStyles: { fillColor: [41, 128, 185] },
+            theme: 'striped',
+            didDrawPage: function (data) {
+                doc.text("Reporte de reportes", data.settings.margin.left, 12);
+            }
+        });
+        doc.save('reportes.pdf');
     });
 </script>
